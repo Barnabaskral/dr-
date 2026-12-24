@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>DRŽ</title>
+<meta name="description" content="DRŽ: lezení z vlastních očí na šesti skutečných skalách. Hraje se myší v prohlížeči.">
+<meta property="og:title" content="DRŽ"><meta property="og:description" content="Šest skal, které chce vylézt každý lezec."><meta property="og:image" content="obrazky/hruboskalsko.jpg"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314130f'/%3E%3Cpath d='M4 28 13 9l5 8 3-5 7 16z' fill='%23e6a24a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--ink:#f4efe6;--dim:#cfc8ba;--ochre:#e6a24a;--red:#e2503a;--night:#14130f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;text-align:start}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+h1,h2,h3,b,.bc{font-family:BC,'Arial Narrow',sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none}
+.lay{position:fixed;inset:0;display:none}.lay.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* úvod: šest stěn vedle sebe */
+#menu{background:var(--night)}#menu.on{display:grid;grid-template-rows:1fr}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:100%;transition:grid-template-columns .5s cubic-bezier(.2,.7,.2,1)}
+#cards button{position:relative;overflow:hidden;min-width:0}
+#cards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.95);transition:filter .4s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#cards button:hover img,#cards button:focus-visible img{filter:none;transform:scale(1.04)}
+#cards span{position:absolute;inset:auto 0 0 0;padding:90px 18px 34px;background:linear-gradient(transparent,#0d0c09e0);display:grid;gap:2px}
+#cards b{font-weight:800;font-size:clamp(22px,2.3vw,38px);line-height:1}
+#cards i{font-style:normal;color:var(--dim);font-size:14px;line-height:1.35}#cards em{font:600 20px/1.2 BC;color:var(--ochre)}#cards small{font:500 16px/1.25 BC;color:var(--ink);min-height:1.25em}
+#title{position:absolute;left:0;top:0;padding:26px 30px 80px;pointer-events:none;background:linear-gradient(#0d0c09c8,transparent);right:0;display:flex;align-items:flex-start;gap:26px}
+#title h1{font-weight:800;font-size:clamp(84px,13vw,190px);line-height:.78;letter-spacing:-.01em}
+#title p{font:500 clamp(18px,1.7vw,25px)/1.25 BC;max-width:15em;padding-top:.35em}
+#cred{position:absolute;right:14px;top:12px;font-size:13px;line-height:1.4;color:var(--dim);max-width:min(560px,86vw);text-align:right;z-index:3}#cred summary{cursor:pointer;list-style:none;padding:4px 6px}#cred p{background:#12110dee;padding:14px 16px;text-align:left;max-height:70vh;overflow:auto}
+/* příprava */
+#prep{pointer-events:none}body[data-s=prep] #prep{display:block}
+#side{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:min(420px,100%);padding:26px 28px;background:linear-gradient(90deg,#12110de8 72%,#12110d00);display:flex;flex-direction:column;gap:18px}
+#tabs{display:flex;gap:18px;flex-wrap:wrap}#tabs button{font:600 21px/1.2 BC;color:var(--dim);padding:6px 0;border-bottom:2px solid transparent}#tabs button.on{color:var(--ink);border-color:var(--ochre)}
+#panel{flex:1;overflow-y:auto;padding-right:26px;display:grid;gap:11px;align-content:start;scrollbar-width:thin}
+#panel h2{font-weight:800;font-size:50px;line-height:.95}#panel .w{color:var(--dim)}#panel .g b{font-weight:600;font-size:20px;color:var(--ochre)}#panel .n{font-size:14px;color:var(--dim)}#panel p{max-width:36ch}
+.list{display:flex;flex-wrap:wrap;gap:6px 18px}.list.v{display:grid;gap:2px}
+.list button{font:600 25px/1.15 BC;color:var(--dim);padding:5px 0;min-height:40px}.list button.on{color:var(--ochre)}.list button:hover{color:var(--ink)}.list small{display:block;font:400 13px/1 Barlow}
+.stats{display:grid;gap:7px;margin:4px 0}.st{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px;font-size:15px}.st i{height:5px;background:#ffffff24;position:relative}.st i::after{content:'';position:absolute;inset:0;width:calc(var(--v)*100%);background:var(--ink)}
+label{display:grid;gap:6px;font:600 20px/1.2 BC}output{color:var(--ochre)}input[type=range]{width:100%;accent-color:var(--ochre);height:28px}
+.big{font:800 34px/1 BC;background:var(--ochre);color:#1a140a;padding:15px 26px 17px;text-align:center;min-width:170px}.big:hover{background:#f3b765}
+.lnk{font:600 19px/1.2 BC;color:var(--dim);padding:10px 0}.lnk:hover{color:var(--ink)}
+.row{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+/* údaje při lezení */
+#hud{pointer-events:none;text-shadow:0 1px 3px #000b,0 0 14px #0007}body[data-s=climb] #hud,body[data-s=hang] #hud{display:block}
+#tl{position:absolute;left:24px;top:18px}#tl b{font-weight:800;font-size:46px;line-height:1;font-feature-settings:'tnum'}#tl small{font:500 19px BC;color:var(--dim)}#hudn{font:600 19px/1.2 BC}#flow{display:block;position:relative;margin-top:5px;width:150px;padding-top:6px;font:600 16px/1.2 BC;color:transparent;transition:color .5s}#flow.on{color:var(--ochre)}#flow::before{content:'';position:absolute;left:0;top:0;height:3px;width:calc(var(--v,0)*100%);background:var(--ochre);transition:width .35s}
+#tr{position:absolute;right:24px;top:20px;text-align:right;font:500 19px/1.35 BC}#tm{font-weight:600;font-size:27px}#rn{color:#9fc6e6;min-height:1.35em}#fps{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:500 14px/1 BC;color:#fff;opacity:.8;text-shadow:0 0 3px #000}
+#bl{position:absolute;left:24px;bottom:22px;display:flex;gap:20px;align-items:flex-end}
+.arm{width:30px;text-align:center;font:600 18px/1 BC}.arm i{display:block;height:104px;width:9px;margin:0 auto 7px;background:#0006;position:relative;outline:1px solid #ffffff38}.arm i::after{content:'';position:absolute;inset:auto 0 0;height:calc(var(--v)*100%);background:var(--ink);transition:height .15s linear}.arm i::before{content:'';position:absolute;left:14px;width:3px;bottom:0;height:min(100%,calc(var(--u,0)*100%));background:var(--ochre);transition:height .12s linear}.arm i[data-c=mid]::after{background:var(--ochre)}.arm i[data-c=bad]::after{background:var(--red)}
+#bal{width:104px;height:128px;margin:0 -6px -4px}
+#vit{display:grid;gap:3px;font:500 18px/1.2 BC}#vit b{font-weight:600;font-size:31px;line-height:1;font-feature-settings:'tnum'}#vit span{display:flex;align-items:baseline;gap:7px}.heart{width:9px;height:9px;border-radius:50%;background:var(--red);animation:hb var(--b,.8s) infinite}@keyframes hb{0%,60%,100%{transform:scale(.7)}12%{transform:scale(1.35)}}
+#en{display:block;width:118px;height:5px;background:#0006;outline:1px solid #ffffff38;position:relative}#en::after{content:'';position:absolute;inset:0;width:calc(var(--v)*100%);background:var(--dim)}#en[data-c=bad]::after{background:var(--red)}#inj{color:#ff9a86;min-height:22px}
+#br{position:absolute;right:24px;bottom:22px;text-align:right;font:500 20px/1.35 BC}#br b{font-weight:600;font-size:30px}#br b.r{color:#ff8a73}#rack::after{content:attr(data-f);display:block;color:var(--ochre);font-weight:600;min-height:27px}
+#ring{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .12s}#ring.on{opacity:1}#ring i:first-child{position:absolute;width:30px;height:30px;margin:-15px;border:1.6px solid #fff;border-radius:50%;box-shadow:0 0 5px #0009,inset 0 0 4px #0006}#ring.st i:first-child{border-style:dashed}#ring.dy i:first-child{border-color:var(--ochre)}#ring.no i:first-child{border-color:#ffffff70}
+#ring span{position:absolute;left:24px;top:-13px;white-space:nowrap;font:500 17px/1.2 BC;text-shadow:0 1px 3px #000d,0 0 9px #000a}#ring span b{font-weight:600}#ring span i{font-style:normal;color:var(--dim)}
+#dots i{position:fixed;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fffd;box-shadow:0 0 4px #000a;pointer-events:none}#dots i.f{background:#0000;border:1.6px solid #fffd}
+#msg,#sub,#hint{position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .22s;text-align:center;text-shadow:0 1px 4px #000c,0 0 14px #0008;max-width:min(780px,92vw)}#msg.on,#sub.on,#hint.on{opacity:1}
+#msg{top:19%;font:600 27px/1.2 BC}#msg.warn{color:#ffb9a8}#sub{bottom:150px;font:500 25px/1.25 BC}#sub b{font-weight:600;color:var(--ochre)}#hint{top:22px;max-width:min(560px,52vw)!important;font-size:17px;color:var(--ink);background:#12110d99;padding:9px 18px}
+#hangm{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);display:none;gap:16px;pointer-events:auto}body[data-s=hang] #hangm{display:flex;align-items:center}#hangm button{white-space:nowrap}#hangm .big{font-size:27px;padding:12px 22px 13px}body[data-s=hang] #sub{bottom:215px}@media(max-width:980px){#hangm{bottom:118px}body[data-s=hang] #sub{bottom:190px}}
+/* film */
+#film{position:fixed;inset:0;pointer-events:none;display:none}body[data-s=intro] #film,body[data-s=crash] #film{display:block}body[data-s=crash] #film small{display:none}body[data-s=crash] #msg,body[data-s=crash] #sub,body[data-s=crash] #hint{display:none}#film>i{position:absolute;left:0;right:0;height:9.5vh;background:#000;top:0}#film>i:last-child{top:auto;bottom:0}
+#film svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 0 3px #000c)}#film circle{fill:#e6a24a;stroke:#1a140a;stroke-width:1.4}
+#film>div{position:absolute;left:5.5vw;bottom:calc(9.5vh + 5vh);max-width:min(760px,86vw);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .9s;text-shadow:0 1px 4px #000b,0 0 22px #0009}#film.on>div{opacity:1;transform:none}
+#film h2{font:800 clamp(34px,4.6vw,64px)/.95 BC}#film[data-big="1"] h2{font-size:clamp(64px,9vw,132px);line-height:.85}#film p{font:500 clamp(19px,1.8vw,27px)/1.3 BC;margin-top:.45em}#film h2:empty{display:none}#film small{position:absolute;right:5.5vw;bottom:calc(9.5vh/2 - 11px);font:500 18px/1.2 BC;color:var(--dim);z-index:2}
+/* panely */
+.pan{background:#0f0e0acc;place-content:safe center;justify-items:start;padding:24px;overflow-y:auto}.pan.on{display:grid}.pan>div{width:min(620px,92vw);display:grid;gap:16px}
+.pan h2{font-weight:800;font-size:clamp(56px,9vw,112px);line-height:.85}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;font:500 22px/1.3 BC}dt{color:var(--dim)}dd{font-weight:600;font-feature-settings:'tnum'}
+#dead{background:linear-gradient(90deg,#0d0c09d9,#0d0c0930)}#dead,#top{place-content:safe center start;padding-left:7vw}#top{background:linear-gradient(90deg,#0d0c09b0,#0d0c0900 62%)}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:3px 20px;font-size:16px}#keys b{font-weight:600;font-size:19px;color:var(--ochre)}
+select{background:#26241d;border:1px solid #ffffff30;padding:8px 10px;font:500 18px BC}
+#voiceb{position:fixed;right:96px;top:12px;font-size:13px;line-height:1.4;padding:4px 6px;color:var(--dim);z-index:3;display:none}body[data-s=menu] #voiceb{display:block}#voice{z-index:8;background:#0f0e0af2}#voice h2{font-size:clamp(48px,7vw,84px)}#vlist{display:grid;gap:6px}#vlist div{display:grid;grid-template-columns:minmax(120px,1fr) auto auto auto;gap:14px;align-items:center;font:500 20px/1.2 BC}#vlist button{padding:6px 12px;font:600 17px BC}#vlist .ok b{color:var(--ochre)}#vlist button:disabled{opacity:.28;cursor:default}#vlist .rec{background:#b3382a;color:#fff}#vnote{min-height:1.4em;color:var(--dim)}
+/* knížka */
+#book{background:#0f0e0ab8}#book.on{display:grid;place-items:center;padding:14px}
+#page{position:relative;width:min(560px,96vw);max-height:96vh;color:#262420;padding:26px 34px 20px 62px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;background:#e9e2cf;background-image:linear-gradient(90deg,transparent 46px,#c4685c66 46px,#c4685c66 47.5px,transparent 47.5px),repeating-linear-gradient(transparent 0 37px,#6f8fb03d 37px 38px),radial-gradient(circle at 82% 12%,#a98a5533,transparent 34%),radial-gradient(circle at 8% 88%,#8c6b3b40,transparent 30%);box-shadow:0 24px 70px #000a,inset 0 0 60px #9a7d4a33}
+#page h3{font:600 24px/1.2 BC}#page ul{list-style:none;padding:0 34px 0 0;overflow:hidden auto;scrollbar-width:thin}#page li{min-height:38px;line-height:38px;display:flex;justify-content:space-between;gap:14px;transform-origin:left}#page li span{font-size:.72em;opacity:.8;white-space:nowrap;line-height:1.1;align-self:center;text-align:right}#page li.me{align-items:center;min-height:62px;line-height:1.1}#page li img{height:60px;max-width:300px;object-fit:contain;object-position:left}
+#signrow{display:grid;gap:8px}#pad{width:100%;height:96px;border:1.5px dashed #24386b66;touch-action:none;cursor:crosshair;background:#fff5}#signrow input{background:#fff6;border:0;border-bottom:1.5px solid #24386b88;color:#24386b;font:400 25px H1,cursive;padding:2px 8px;width:100%}#page .lnk{color:#4a463c}#page .big{font-size:24px;padding:10px 20px 12px;min-width:0}
+/* načítání */
+#loadt{display:block;margin-top:12px;min-height:1.4em;color:var(--dim)}#loaderr{margin-top:14px;display:flex;flex-wrap:wrap;gap:18px;align-items:center}#loaderr[hidden]{display:none}#loaderr span{flex-basis:100%;color:var(--dim)}#loaderr span:empty{display:none}#load{background:var(--night);place-content:center;padding:24px;z-index:9}#load.on{display:grid}#load h3{font-weight:800;font-size:clamp(48px,8vw,104px);line-height:.9}#load p{max-width:46ch;margin:16px 0 22px;color:var(--dim)}#load u{display:block;height:3px;background:#ffffff22;text-decoration:none}#load i{display:block;height:100%;width:0;background:var(--ochre);transition:width .2s}
+.err{padding:12vh 8vw;max-width:60ch}
+@media(max-width:900px){#menu.on{overflow-y:auto;height:100%}#cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:46vh;height:auto}#title{position:fixed}#side{width:100%;background:#12110dcc}}
+</style>
+</head>
+<body data-s="menu">
+<canvas id="c"></canvas>
+<div id="dots"></div><div id="ring"><i></i><span></span></div>
+<div class="lay" id="hud">
+  <div id="tl"><div id="hudn"></div><b id="ht">0,0 m</b> <small id="ht2"></small><i id="flow">v tempu</i></div>
+  <div id="tr"><div id="tm"></div><div id="wx"></div><div id="rn"></div></div>
+  <div id="bl"><div class="arm"><i id="wL"></i>L</div><canvas id="bal" aria-label="Těžiště a váha na rukou a nohou"></canvas><div class="arm"><i id="wR"></i>P</div><div id="vit"><div id="inj"></div><span><i class="heart"></i><b id="hr">72</b> tep</span><span>energie</span><i id="en"></i></div></div>
+  <div id="br"><div id="pro"></div><div id="rack"></div></div>
+  <div id="hangm"><button class="big" id="back">Zpátky na skálu (E)</button><button class="lnk" id="low2">Spustit dolů (L)</button></div>
+</div>
+<div id="film"><i></i><svg id="fl" aria-hidden="true"></svg><div><h2></h2><p></p></div><small>Klikni a lez</small><i></i></div>
+<div id="msg"></div><div id="sub"></div><div id="hint"></div>
+<div class="lay" id="prep"><div id="side">
+  <div id="tabs"><button data-t="rock">Skála</button><button data-t="who">Lezec</button><button data-t="shoe">Boty</button><button data-t="cond">Podmínky</button></div>
+  <div id="panel"></div>
+  <div class="list" id="ropes"><button data-solo="0">S lanem</button><button data-solo="1">Sólo, bez lana</button></div>
+  <div class="row"><button class="big" id="go">Lézt</button><button class="lnk" id="menub">Jiná skála</button></div>
+</div></div>
+<div class="lay" id="menu"><div id="cards"></div><div id="title"><h1>DRŽ</h1><p>Šest skal, které chce vylézt každý lezec.</p></div><details id="cred"><summary>Zdroje</summary><p>Terén: AWS Terrain Tiles. Snímky: Sentinel-2 cloudless, s2maps.eu, EOX IT Services GmbH (obsahuje upravená data Copernicus Sentinel 2016 a 2017), USGS. Těla: MakeHuman, CC0. Zvětšení obrazu: AMD FidelityFX Super Resolution 1.0, © 2021 Advanced Micro Devices, Inc., MIT. Příroda, dech a kapky z Freesound přes sbírku ESC-50. CC-BY: thanvannispen: „breaths solo1“, „breaths solo7“, „breaths solo9“; dobroide: „20080322.wind.light“, „20080322.wind.medium“, „20080322.wind.strong“, „20101121.wind.howl.furious.01“; inchadney: „Wren and other birds“; Benboncan: „Wind In Bamboo“, „Carrion Crows“; kangaroovindaloo: „Medium Wind“; csengeri: „Storm1408201001“; TheSoundcatcher: „Wind in small Forrest 01“; Ali@k: „Singing Birds 3 - (Kouri Forest - Salonika) 22.05.12 18:35“; urupin: „Sylvia communis (slavka gray)“; Leandros.Ntounis: „Wind, strong. through rocks 1“; moloch777: „voice of birds“, „voice of birds recorded in the forest“; Julien Nicolas: „Port d'Aula-Oiseaux - 2“, „Port d'Aula-Oiseaux - 3“. CC0: uberhuberman, vibe_crc, Q.K., nigelcoop, urupin, silencyo, klangfabrik, Keygenerator, keweldog, UncleSigmund, daveincamas, Danjocross, dwareing, pepv, morosopher, schafferdavid, mcroce. Kroky, nárazy a výstroj z C-Dogs SDL: „Punch, slap, n kick“, CGEffex, CC-BY; „Keys 06“, LG, CC-BY; „footstep-grass“, swuing, CC-BY; „Gravel Footsteps“, Ali_6868, CC0; „knuckles cracking“, borq1, CC0. Nahrávky jsou sestříhané a vyrovnané.</p></details></div>
+<button class="lnk" id="voiceb">Namluv hlášky</button>
+<div class="lay pan" id="voice"><div><h2>Hlas</h2><p>Křikni to tak, jak bys to křikl na skále. Na každou hlášku máš dvě vteřiny. Co nenamluvíš, to při pádu nahradí jen mužský výkřik.</p><div id="vlist"></div><p id="vnote"></p><div class="row"><button class="big" id="vdone">Hotovo</button><button class="lnk" id="vsave">Uložit pro ostatní (hlasy.json)</button></div></div></div>
+<div class="lay pan" id="pause"><div><h2>Pauza</h2>
+  <div id="keys"><b>Kraj obrazu</b><span>otočíš hlavu: nahoru chyty, dolů nohy a hloubka</span><b>Levé tlačítko</b><span>ruka na chyt (daleký skok: podrž a pusť)</span><b>Pravé tlačítko</b><span>noha na stup</span><b>W A S D</b><span>přenes váhu: výš, vlevo, níž, vpravo</span><b>Q, E</b><span>další pohyb levou, pravou</span><b>Mezerník</b><span>zaber naplno</span><b>F</b><span>založ jištění a cvakni lano</span><b>R</b><span>drž: vyklepej ruce a vydýchej se</span><b>C</b><span>magnézium</span><b>Shift</b><span>ukaž chyty kolem</span><b>T</b><span>nohy samy, nebo ručně</span><b>Kolečko</b><span>šířka pohledu</span></div>
+  <label>Hlasitost<input id="vol" type="range" min="0" max="1" step="0.05"></label>
+  <label>Dech při námaze<select id="dech"><option value="1">potichu</option><option value="0">vypnutý</option></select></label>
+  <label>Kvalita obrazu<select id="qual"><option value="0">úsporná</option><option value="1">vysoká</option><option value="2">nejvyšší</option></select></label>
+  <label>Plynulost<select id="hz"><option value="0">60 snímků, tišší větrák</option><option value="1">kolik zvládne displej</option></select></label>
+  <label>Ukázat výkon<select id="fpss"><option value="0">ne</option><option value="1">ano</option></select></label>
+  <div class="row"><button class="big" id="res">Pokračovat</button><button class="lnk" id="low">Spustit se dolů</button><button class="lnk" id="full">Celá obrazovka</button><button class="lnk" id="menu2">Jiná skála</button></div></div></div>
+<div class="lay pan" id="dead"><div><h2></h2><p></p><dl></dl><div class="row"><button class="big" id="again">Znovu od země</button><button class="lnk" id="gearb">Změnit výstroj</button><button class="lnk" id="menu3">Jiná skála</button></div></div></div>
+<div class="lay pan" id="top"><div><h2></h2><p></p><dl></dl><div class="row"><button class="big" id="bookb">Otevřít knížku</button><button class="lnk" id="again2">Znovu</button><button class="lnk" id="menu4">Jiná skála</button></div></div></div>
+<div class="lay" id="book"><div id="page"><h3></h3><ul></ul><div><div id="signrow"><canvas id="pad" width="900" height="190" aria-label="Místo pro podpis myší"></canvas><input id="sign" type="text" maxlength="40" aria-label="Jméno"><div class="row"><button class="big" id="bsign">Zapsat se</button><button class="lnk" id="bclear">Smazat podpis</button></div></div><button class="lnk" id="bclose">Zavřít knížku</button></div></div></div>
+<div id="fps" hidden></div>
+<div class="lay" id="load"><h3></h3><p></p><u><i></i></u><small id="loadt"></small><div id="loaderr" hidden><span></span><button class="big" id="again3">Zkusit znovu</button><button id="menu5">Zpátky do menu</button></div></div>
+<script src="js/core.js"></script><script src="js/places.js"></script><script src="js/geo.js"></script><script src="js/rockgen.js"></script><script src="js/shaders.js"></script><script src="js/render.js"></script><script src="js/veg.js"></script><script src="js/world.js"></script><script src="js/bodymeta.js"></script><script src="js/body.js"></script><script src="js/climb.js"></script><script src="js/gear.js"></script><script src="js/voicemeta.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+</body>
+</html>
